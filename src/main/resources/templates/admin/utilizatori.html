@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Utilizatori – Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand"><a th:href="@{/}">🏁 SpeedRun Leaderboard</a></div>
+    <div class="nav-links">
+        <a th:href="@{/admin}">Dashboard</a>
+        <a th:href="@{/admin/utilizatori}" class="nav-admin">Utilizatori</a>
+        <a th:href="@{/profil}">Profil</a>
+    </div>
+</nav>
+<main class="container">
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <h1>👥 Gestionare utilizatori</h1>
+
+    <!-- Cautare -->
+    <form method="get" th:action="@{/admin/utilizatori}" class="search-form">
+        <input type="text" name="cauta" th:value="${cauta}" placeholder="Cauta dupa username sau email..."/>
+        <button type="submit" class="btn-primary">Cauta</button>
+        <a th:href="@{/admin/utilizatori}" class="btn-secondary">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr><th>ID</th><th>Username</th><th>Email</th><th>Tara</th><th>Rol</th><th>Actiuni</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${utilizatori}">
+                <td th:text="${u.id}"></td>
+                <td th:text="${u.username}"></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.tara ?: '-'}"></td>
+                <td>
+                    <form th:action="@{/admin/utilizatori/{id}/rol(id=${u.id})}" method="post" style="display:inline">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <select name="rol" onchange="this.form.submit()" class="select-sm">
+                            <option th:each="r : ${roluri}" th:value="${r}" th:text="${r}"
+                                    th:selected="${r == u.rol}"></option>
+                        </select>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/utilizatori/{id}/sterge(id=${u.id})}" method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Stergi utilizatorul ' + /*[[${u.username}]]*/ '' + ' si toate run-urile sale?')">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn-danger-sm">Sterge</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

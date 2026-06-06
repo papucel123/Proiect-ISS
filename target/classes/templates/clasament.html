@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Clasament – SpeedRun Leaderboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand"><a th:href="@{/}">🏁 SpeedRun Leaderboard</a></div>
+    <div class="nav-links">
+        <a th:href="@{/}">Clasament</a>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/runs/nou}">+ Trimite Run</a>
+            <a th:href="@{/profil}">Profil</a>
+        </span>
+        <span sec:authorize="hasAnyRole('MODERATOR','ADMIN')">
+            <a th:href="@{/admin}" class="nav-admin">Admin</a>
+        </span>
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}" class="btn-primary">Inregistrare</a>
+        </span>
+        <span sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </span>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>🏆 Clasament SpeedRun</h1>
+
+    <!-- Filtre -->
+    <form method="get" th:action="@{/}" class="filter-form">
+        <select name="joc" onchange="this.form.submit()">
+            <option value="">-- Toate jocurile --</option>
+            <option th:each="j : ${jocuri}" th:value="${j}" th:text="${j}"
+                    th:selected="${j == jocSelectat}"></option>
+        </select>
+        <select name="categorie" th:if="${categorii != null and !categorii.isEmpty()}" onchange="this.form.submit()">
+            <option value="">-- Toate categoriile --</option>
+            <option th:each="c : ${categorii}" th:value="${c}" th:text="${c}"
+                    th:selected="${c == categorieSelectata}"></option>
+        </select>
+    </form>
+
+    <!-- Cautare -->
+    <form method="get" th:action="@{/cauta}" class="search-form">
+        <input type="text" name="termen" th:value="${termen}" placeholder="Cauta dupa joc..."/>
+        <button type="submit" class="btn-primary">Cauta</button>
+    </form>
+
+    <!-- Tabel clasament -->
+    <div th:if="${runs != null and !runs.isEmpty()}">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Jucator</th>
+                    <th>Joc</th>
+                    <th>Categorie</th>
+                    <th>Timp</th>
+                    <th>Platforma</th>
+                    <th>Video</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="run, stat : ${runs}">
+                    <td>
+                        <span th:if="${stat.index == 0}">🥇</span>
+                        <span th:if="${stat.index == 1}">🥈</span>
+                        <span th:if="${stat.index == 2}">🥉</span>
+                        <span th:if="${stat.index > 2}" th:text="${stat.index + 1}"></span>
+                    </td>
+                    <td th:text="${run.utilizator.username}">username</td>
+                    <td th:text="${run.joc}">Joc</td>
+                    <td th:text="${run.categorie}">Any%</td>
+                    <td class="timp" th:text="${run.timpFormatat}">0:00</td>
+                    <td th:text="${run.platforma ?: '-'}">PC</td>
+                    <td>
+                        <a th:if="${run.linkVideo != null and !run.linkVideo.isBlank()}"
+                           th:href="${run.linkVideo}" target="_blank">▶ Video</a>
+                        <span th:unless="${run.linkVideo != null and !run.linkVideo.isBlank()}">-</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${runs == null or runs.isEmpty()}" class="empty-state">
+        Niciun run gasit. <a th:href="@{/runs/nou}" sec:authorize="isAuthenticated()">Fii primul!</a>
+    </div>
+</main>
+</body>
+</html>

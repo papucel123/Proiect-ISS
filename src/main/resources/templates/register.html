@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Inregistrare – SpeedRun</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <h1>🏁 SpeedRun Leaderboard</h1>
+    <h2>Cont nou</h2>
+
+    <form method="post" th:action="@{/register}" th:object="${dto}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="form-group">
+            <label>Username *</label>
+            <input type="text" th:field="*{username}" required/>
+            <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+        <div class="form-group">
+            <label>Email *</label>
+            <input type="email" th:field="*{email}" required/>
+            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+        <div class="form-group">
+            <label>Tara</label>
+            <select th:field="*{tara}">
+                <option value="">-- Selecteaza --</option>
+                <option value="ro">🇷🇴 Romania</option>
+                <option value="us">🇺🇸 USA</option>
+                <option value="de">🇩🇪 Germania</option>
+                <option value="fr">🇫🇷 Franta</option>
+                <option value="gb">🇬🇧 UK</option>
+                <option value="jp">🇯🇵 Japonia</option>
+                <option value="other">Alta</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Parola *</label>
+            <input type="password" th:field="*{parola}" required/>
+            <span class="error" th:if="${#fields.hasErrors('parola')}" th:errors="*{parola}"></span>
+        </div>
+        <div class="form-group">
+            <label>Confirma parola *</label>
+            <input type="password" th:field="*{confirmaParola}" required/>
+            <span class="error" th:if="${#fields.hasErrors('confirmaParola')}" th:errors="*{confirmaParola}"></span>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Creeaza cont</button>
+    </form>
+    <p class="auth-link">Ai deja cont? <a th:href="@{/login}">Autentifica-te</a></p>
+</div>
+</body>
+</html>

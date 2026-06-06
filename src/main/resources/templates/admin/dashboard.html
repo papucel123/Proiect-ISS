@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Admin – SpeedRun</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand"><a th:href="@{/}">🏁 SpeedRun Leaderboard</a></div>
+    <div class="nav-links">
+        <a th:href="@{/}">Clasament</a>
+        <a th:href="@{/admin}" class="nav-admin">Dashboard</a>
+        <a th:href="@{/admin/utilizatori}" class="nav-admin">Utilizatori</a>
+        <a th:href="@{/profil}">Profil</a>
+    </div>
+</nav>
+<main class="container">
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <h1>⚙️ Panou Administrare</h1>
+
+    <!-- Statistici -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-num" th:text="${totalJucatori}">0</div>
+            <div class="stat-label">Jucatori</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" th:text="${totalModerators}">0</div>
+            <div class="stat-label">Moderatori</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" th:text="${runuriNeaprobate.size()}">0</div>
+            <div class="stat-label">Run-uri in asteptare</div>
+        </div>
+    </div>
+
+    <!-- Run-uri neaprobate -->
+    <section class="card">
+        <h2>🕐 Run-uri in asteptare verificare</h2>
+        <div th:if="${runuriNeaprobate.isEmpty()}" class="empty-state">
+            Niciun run in asteptare. ✅
+        </div>
+        <table th:unless="${runuriNeaprobate.isEmpty()}" class="table">
+            <thead>
+                <tr>
+                    <th>Jucator</th><th>Joc</th><th>Categorie</th>
+                    <th>Timp</th><th>Platforma</th><th>Video</th><th>Actiuni</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="run : ${runuriNeaprobate}">
+                    <td th:text="${run.utilizator.username}"></td>
+                    <td th:text="${run.joc}"></td>
+                    <td th:text="${run.categorie}"></td>
+                    <td class="timp" th:text="${run.timpFormatat}"></td>
+                    <td th:text="${run.platforma ?: '-'}"></td>
+                    <td>
+                        <a th:if="${run.linkVideo}" th:href="${run.linkVideo}" target="_blank">▶</a>
+                        <span th:unless="${run.linkVideo}">-</span>
+                    </td>
+                    <td class="actions">
+                        <form th:action="@{/admin/runs/{id}/aproba(id=${run.id})}" method="post" style="display:inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn-primary btn-sm">✓ Aproba</button>
+                        </form>
+                        <form th:action="@{/admin/runs/{id}/respinge(id=${run.id})}" method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Respingi si stergi acest run?')">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn-danger-sm">✗ Respinge</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

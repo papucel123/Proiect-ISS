@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>SpeedRun Leaderboard – ISS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- ── Navigatie ── -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <a th:href="@{/}">🏁 SpeedRun Leaderboard</a>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/}">Clasament</a>
+
+        <!-- Utilizator autentificat -->
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/runs/nou}">+ Trimite Run</a>
+            <a th:href="@{/profil}">Profil</a>
+        </span>
+
+        <!-- Moderator / Admin -->
+        <span sec:authorize="hasAnyRole('MODERATOR','ADMIN')">
+            <a th:href="@{/admin}" class="nav-admin">Admin</a>
+        </span>
+
+        <!-- Login / Logout -->
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}" class="btn-primary">Inregistrare</a>
+        </span>
+        <span sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </span>
+    </div>
+</nav>
+
+<!-- ── Flash messages ── -->
+<div class="container">
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${eroare}"  class="alert alert-error"  th:text="${eroare}"></div>
+</div>
+
+<!-- ── Continut pagina ── -->
+<main class="container" th:fragment="content">
+    <!-- inlocuit de fiecare pagina -->
+</main>
+
+</body>
+</html>

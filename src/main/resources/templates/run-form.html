@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Run – SpeedRun</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand"><a th:href="@{/}">🏁 SpeedRun Leaderboard</a></div>
+    <div class="nav-links">
+        <a th:href="@{/}">Clasament</a>
+        <a th:href="@{/profil}">Profil</a>
+    </div>
+</nav>
+<main class="container">
+    <div class="card" style="max-width:600px;margin:auto">
+        <h2 th:if="${runId == null}">📝 Trimite un run nou</h2>
+        <h2 th:unless="${runId == null}">✏️ Editeaza run</h2>
+
+        <form method="post"
+              th:action="${runId == null} ? @{/runs/nou} : @{/runs/{id}/editeaza(id=${runId})}"
+              th:object="${dto}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="form-group">
+                <label>Joc *</label>
+                <input type="text" th:field="*{joc}" list="jocuri-list" required placeholder="Super Mario Bros"/>
+                <datalist id="jocuri-list">
+                    <option th:each="j : ${joculriExistente}" th:value="${j}"></option>
+                </datalist>
+                <span class="error" th:if="${#fields.hasErrors('joc')}" th:errors="*{joc}"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Categorie *</label>
+                <input type="text" th:field="*{categorie}" required placeholder="Any%, 100%, Glitchless..."/>
+                <span class="error" th:if="${#fields.hasErrors('categorie')}" th:errors="*{categorie}"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Timp (in secunde) *</label>
+                <input type="number" th:field="*{timpSecunde}" required min="1" placeholder="299"/>
+                <small>Exemplu: 4:59 = 299 secunde</small>
+                <span class="error" th:if="${#fields.hasErrors('timpSecunde')}" th:errors="*{timpSecunde}"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Platforma</label>
+                <select th:field="*{platforma}">
+                    <option value="">-- Selecteaza --</option>
+                    <option value="PC">PC</option>
+                    <option value="NES">NES</option>
+                    <option value="SNES">SNES</option>
+                    <option value="N64">N64</option>
+                    <option value="GBA">GBA</option>
+                    <option value="PS1">PS1</option>
+                    <option value="PS2">PS2</option>
+                    <option value="PS4">PS4</option>
+                    <option value="Xbox">Xbox</option>
+                    <option value="Switch">Switch</option>
+                    <option value="Mobile">Mobile</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Link video (YouTube, Twitch etc.)</label>
+                <input type="url" th:field="*{linkVideo}" placeholder="https://youtube.com/..."/>
+            </div>
+
+            <div class="form-group">
+                <label>Observatii</label>
+                <textarea th:field="*{observatii}" rows="3"
+                          placeholder="Detalii despre run, glitch-uri folosite..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/profil}" class="btn-secondary">Anuleaza</a>
+                <button type="submit" class="btn-primary">
+                    <span th:if="${runId == null}">Trimite run</span>
+                    <span th:unless="${runId == null}">Salveaza modificarile</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

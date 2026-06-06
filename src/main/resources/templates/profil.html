@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Profil – SpeedRun</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand"><a th:href="@{/}">🏁 SpeedRun Leaderboard</a></div>
+    <div class="nav-links">
+        <a th:href="@{/}">Clasament</a>
+        <a th:href="@{/runs/nou}">+ Trimite Run</a>
+        <span sec:authorize="hasAnyRole('MODERATOR','ADMIN')">
+            <a th:href="@{/admin}" class="nav-admin">Admin</a>
+        </span>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="btn-logout">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<main class="container">
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${eroare}"  class="alert alert-error"  th:text="${eroare}"></div>
+
+    <div class="profil-grid">
+
+        <!-- Coloana stanga: Avatar + Info -->
+        <div class="profil-sidebar">
+            <div class="avatar-box">
+                <img th:if="${utilizator.avatarPath != null}"
+                     th:src="@{'/uploads/avatars/' + ${utilizator.avatarPath}}"
+                     class="avatar-img" alt="Avatar"/>
+                <div th:unless="${utilizator.avatarPath != null}" class="avatar-placeholder">
+                    👤
+                </div>
+            </div>
+            <h2 th:text="${utilizator.username}">Username</h2>
+            <span class="badge" th:text="${utilizator.rol}">JUCATOR</span>
+            <p th:text="${utilizator.tara ?: 'Tara necunoscuta'}">RO</p>
+
+            <!-- Upload avatar -->
+            <form method="post" th:action="@{/profil/avatar}" enctype="multipart/form-data" class="avatar-form">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <label class="btn-secondary">
+                    📷 Schimba avatarul
+                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif"
+                           onchange="this.form.submit()" style="display:none"/>
+                </label>
+            </form>
+            <form th:if="${utilizator.avatarPath != null}" method="post"
+                  th:action="@{/profil/avatar/sterge}"
+                  onsubmit="return confirm('Stergi avatarul?')">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn-danger-sm">Sterge avatar</button>
+            </form>
+        </div>
+
+        <!-- Coloana dreapta: Editare + Run-uri -->
+        <div class="profil-main">
+
+            <!-- Editare profil -->
+            <section class="card">
+                <h3>Editeaza profilul</h3>
+                <form method="post" th:action="@{/profil/editeaza}" th:object="${dto}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" th:field="*{email}" required/>
+                            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Tara</label>
+                            <select th:field="*{tara}">
+                                <option value="">-- Selecteaza --</option>
+                                <option value="ro">Romania</option>
+                                <option value="us">USA</option>
+                                <option value="de">Germania</option>
+                                <option value="fr">Franta</option>
+                                <option value="gb">UK</option>
+                                <option value="jp">Japonia</option>
+                                <option value="other">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>Schimba parola</summary>
+                        <div class="form-group">
+                            <label>Parola veche</label>
+                            <input type="password" th:field="*{parolaVeche}"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Parola noua</label>
+                            <input type="password" th:field="*{parolaNoua}"/>
+                            <span class="error" th:if="${#fields.hasErrors('parolaNoua')}" th:errors="*{parolaNoua}"></span>
+                        </div>
+                    </details>
+                    <button type="submit" class="btn-primary">Salveaza</button>
+                </form>
+            </section>
+
+            <!-- Run-urile mele -->
+            <section class="card">
+                <h3>Run-urile mele (<span th:text="${runs.size()}">0</span>)</h3>
+                <div th:if="${runs.isEmpty()}" class="empty-state">
+                    Nu ai trimis niciun run inca. <a th:href="@{/runs/nou}">Trimite primul run!</a>
+                </div>
+                <table th:unless="${runs.isEmpty()}" class="table">
+                    <thead>
+                        <tr><th>Joc</th><th>Cat.</th><th>Timp</th><th>Status</th><th>Actiuni</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="run : ${runs}">
+                            <td th:text="${run.joc}"></td>
+                            <td th:text="${run.categorie}"></td>
+                            <td class="timp" th:text="${run.timpFormatat}"></td>
+                            <td>
+                                <span th:if="${run.verificat}"  class="badge badge-green">✓ Aprobat</span>
+                                <span th:unless="${run.verificat}" class="badge badge-yellow">⏳ In asteptare</span>
+                            </td>
+                            <td class="actions">
+                                <a th:href="@{/runs/{id}/editeaza(id=${run.id})}" class="btn-sm">Editeaza</a>
+                                <form th:action="@{/runs/{id}/sterge(id=${run.id})}" method="post"
+                                      style="display:inline"
+                                      onsubmit="return confirm('Stergi acest run?')">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn-danger-sm">Sterge</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </div>
+    </div>
+</main>
+</body>
+</html>
